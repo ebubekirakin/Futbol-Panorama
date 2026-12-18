@@ -87,7 +87,7 @@ button {
 .main-content {
   flex: 1;
   padding: 2rem;
-  max-width: 1200px;
+  max-width: 100%;
   margin: 0 auto;
   width: 100%;
 }
@@ -114,6 +114,903 @@ button {
 
 @media (prefers-color-scheme: dark) {
   .btn-primary {
-    color: var(--bg-dark); /* Koyu modda buton yazısı daha koyu olsun app theme'deki gibi */
+    color: var(--bg-dark);
   }
 }
+
+.btn-secondary {
+  background-color: var(--surface-color);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  padding: 0.65rem 1.4rem;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: background 0.18s ease;
+}
+
+.btn-secondary:hover {
+  background-color: var(--border-color);
+  color: var(--text-main);
+}
+
+/* Loading Spinner */
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--primary-green);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ==========================================================================
+   AMBIENT GLOWS, BACKDROP GRID AND FLOATING TACTICAL SIDEBARS (DECORATIVE)
+   ========================================================================== */
+
+/* Background Grid Pattern */
+.bg-grid-pattern {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-image: radial-gradient(rgba(16, 185, 129, 0.03) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+  z-index: -2;
+}
+
+/* Background Ambient Glow Blobs */
+.bg-glow-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -3;
+}
+
+.bg-glow-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(140px);
+  opacity: 0.08;
+  mix-blend-mode: screen;
+  animation: pulseGlow 14s infinite alternate ease-in-out;
+}
+
+.bg-glow-blob.green {
+  width: 450px;
+  height: 450px;
+  background: radial-gradient(circle, var(--primary-green) 0%, transparent 70%);
+  top: 15%;
+  left: -120px;
+  animation-delay: 0s;
+}
+
+.bg-glow-blob.blue {
+  width: 550px;
+  height: 550px;
+  background: radial-gradient(circle, #3B82F6 0%, transparent 70%);
+  bottom: 15%;
+  right: -150px;
+  animation-delay: 4s;
+}
+
+.bg-glow-blob.purple {
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, #8B5CF6 0%, transparent 70%);
+  bottom: 20%;
+  left: 20%;
+  opacity: 0.04;
+  animation-delay: 8s;
+}
+
+@keyframes pulseGlow {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.06;
+  }
+  50% {
+    opacity: 0.12;
+  }
+  100% {
+    transform: translate(30px, -30px) scale(1.15);
+    opacity: 0.06;
+  }
+}
+
+/* Layout Body Wrapper (3-column responsive layout) */
+.layout-body-wrapper {
+  display: flex;
+  width: 100%;
+  max-width: 1800px;
+  margin: 0 auto;
+  gap: 2rem;
+  padding: 0 2rem;
+  position: relative;
+  justify-content: center;
+}
+
+.layout-body-wrapper .main-content {
+  margin: 0;
+}
+
+/* Side Panels - Now using sticky layout */
+.side-panel {
+  position: sticky;
+  top: 100px;
+  width: 300px;
+  flex-shrink: 0;
+  display: none; /* controlled by media queries below */
+  flex-direction: column;
+  gap: 1.5rem;
+  z-index: 10;
+  pointer-events: auto;
+  align-self: start;
+}
+
+.side-panel.left-panel {
+  /* left panel naturally sits in column 1 */
+}
+
+.side-panel.right-panel {
+  /* right panel naturally sits in column 3 */
+}
+
+/* Glassmorphism Panel Styling & Expand Interaction */
+.decor-card {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+  border-radius: 20px;
+  padding: 1.25rem;
+  transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+  overflow: hidden;
+  cursor: pointer;
+  
+  /* Slide in up animation on load */
+  opacity: 0;
+  transform: translateY(20px);
+  animation: slideInUpCard 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideInUpCard {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Staggered card load delays */
+.left-panel .decor-card:nth-child(1) { animation-delay: 0.1s; }
+.left-panel .decor-card:nth-child(2) { animation-delay: 0.2s; }
+.left-panel .decor-card:nth-child(3) { animation-delay: 0.3s; }
+
+.right-panel .decor-card:nth-child(1) { animation-delay: 0.15s; }
+.right-panel .decor-card:nth-child(2) { animation-delay: 0.25s; }
+.right-panel .decor-card:nth-child(3) { animation-delay: 0.35s; }
+
+.decor-card:hover {
+  border-color: rgba(16, 185, 129, 0.4);
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.12), 0 12px 40px 0 rgba(0, 0, 0, 0.1);
+  transform: translateY(-5px) scale(1.02);
+}
+
+.decor-card:hover .tactic-board-preview {
+  border-color: rgba(16, 185, 129, 0.45);
+  box-shadow: 0 4px 20px rgba(16, 185, 129, 0.08);
+  background: rgba(255, 255, 255, 0.95);
+  transform: scale(1.01);
+}
+
+.decor-card:hover .radar-scan-preview {
+  border-color: rgba(59, 130, 246, 0.35);
+  box-shadow: 0 4px 20px rgba(59, 130, 246, 0.08);
+  background: rgba(255, 255, 255, 0.95);
+  transform: scale(1.01);
+}
+
+/* Collapsed vs Expanded Heights for smooth transitions */
+.decor-card.taktik-board-card { max-height: 300px; }
+.decor-card.taktik-board-card.expanded { max-height: 520px; }
+
+.decor-card.popular-tactics-card { max-height: 155px; }
+.decor-card.popular-tactics-card.expanded { max-height: 600px; }
+
+.decor-card.top-analysts-card { max-height: 185px; }
+.decor-card.top-analysts-card.expanded { max-height: 380px; }
+
+.decor-card.radar-scan-card { max-height: 285px; }
+.decor-card.radar-scan-card.expanded { max-height: 485px; }
+
+.decor-card.metrics-card { max-height: 220px; }
+.decor-card.metrics-card.expanded { max-height: 390px; }
+
+.decor-card.predictions-card { max-height: 290px; }
+.decor-card.predictions-card.expanded { max-height: 680px; }
+
+.decor-card.expanded {
+  border-color: rgba(16, 185, 129, 0.45);
+  box-shadow: 0 12px 40px 0 rgba(16, 185, 129, 0.12);
+}
+
+.decor-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  padding-bottom: 0.5rem;
+}
+
+.decor-card-header h4 {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.decor-card-header .pulse-dot {
+  width: 6px;
+  height: 6px;
+  background-color: var(--primary-green);
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 8px var(--primary-green);
+  animation: glowDot 1.5s infinite alternate;
+}
+
+@keyframes glowDot {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+
+/* Expanded content layout */
+.decor-card-expanded-content {
+  opacity: 0;
+  visibility: hidden;
+  max-height: 0;
+  transition: opacity 0.3s ease, max-height 0.4s ease, padding-top 0.3s ease, margin-top 0.3s ease;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.decor-card.expanded .decor-card-expanded-content {
+  opacity: 1;
+  visibility: visible;
+  max-height: 500px;
+  margin-top: 0.85rem;
+  border-top: 1px dashed rgba(0, 0, 0, 0.08);
+  padding-top: 0.85rem;
+}
+
+/* Taktik Tahtası Details */
+.taktik-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.taktik-details-title {
+  font-weight: 700;
+  color: var(--text-main);
+  font-size: 0.82rem;
+}
+
+/* Popular Tactics expanded explanation list */
+.tactic-expl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.tactic-expl-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.tactic-expl-name {
+  font-weight: 700;
+  color: var(--primary-green);
+}
+
+/* Top Analysts sidebar styling */
+.side-analysts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.side-analyst-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.side-analyst-rank {
+  font-weight: 800;
+  font-size: 0.75rem;
+  width: 16px;
+  text-align: center;
+}
+
+.side-analyst-rank.rank-1 { color: #F59E0B; }
+.side-analyst-rank.rank-2 { color: #94A3B8; }
+.side-analyst-rank.rank-3 { color: #CD7C2F; }
+
+.side-analyst-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.7rem;
+}
+
+.side-analyst-name {
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--text-main);
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.side-analyst-score {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #10B981;
+}
+
+/* AI Logs styles */
+.ai-scan-logs {
+  font-family: monospace;
+  font-size: 0.72rem;
+  background: rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 8px;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--primary-green);
+  max-height: 100px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(16, 185, 129, 0.3) transparent;
+}
+
+.ai-scan-logs::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.ai-scan-logs::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ai-scan-logs::-webkit-scrollbar-thumb {
+  background: rgba(16, 185, 129, 0.3);
+  border-radius: 4px;
+}
+
+.ai-scan-logs::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 185, 129, 0.6);
+}
+
+.ai-log-entry {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* Predictions Widget Styles */
+.predictions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.prediction-match-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.prediction-match-teams {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.prediction-bar-container {
+  display: flex;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.prediction-bar-fill {
+  height: 100%;
+}
+
+.prediction-bar-fill.home { background-color: #10B981; }
+.prediction-bar-fill.draw { background-color: #64748B; }
+.prediction-bar-fill.away { background-color: #3B82F6; }
+
+.prediction-prob-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+/* Tactical Pitch Preview */
+.tactic-board-preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.4;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px dashed rgba(16, 185, 129, 0.25);
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 8px;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tactic-board-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tactic-board-svg .field-line {
+  stroke: rgba(16, 185, 129, 0.25);
+  stroke-width: 1.5;
+  fill: none;
+}
+
+.tactic-board-svg .path-line {
+  stroke: var(--primary-green);
+  stroke-width: 2;
+  stroke-dasharray: 4, 4;
+  fill: none;
+  animation: dashArrayAnim 20s linear infinite;
+}
+
+.tactic-board-svg .shoot-line {
+  stroke: #3B82F6;
+  stroke-width: 2;
+  fill: none;
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+  animation: shootAnim 3s infinite ease-in-out;
+}
+
+.tactic-board-svg .player-node {
+  fill: rgba(30, 41, 59, 0.9);
+  stroke: var(--primary-green);
+  stroke-width: 1.5;
+}
+
+.tactic-board-svg .player-node.pulsing {
+  animation: pulseNode 2s infinite alternate;
+}
+
+@keyframes dashArrayAnim {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes shootAnim {
+  0% {
+    stroke-dashoffset: 80;
+  }
+  30%, 100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pulseNode {
+  from {
+    r: 4;
+    fill: rgba(30, 41, 59, 0.9);
+  }
+  to {
+    r: 5.5;
+    fill: rgba(16, 185, 129, 0.3);
+  }
+}
+
+/* Tag Cloud */
+.tactical-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tactic-tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.25rem 0.45rem;
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 8px;
+  color: var(--text-muted);
+  transition: all 0.2s;
+}
+
+.tactic-tag:hover {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.3);
+  color: var(--primary-green);
+  transform: scale(1.03);
+}
+
+/* Radar Scan Preview */
+.radar-scan-preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.35;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(59, 130, 246, 0.15);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.radar-svg {
+  width: 85%;
+  height: 85%;
+}
+
+.radar-svg .grid-circle {
+  stroke: rgba(59, 130, 246, 0.15);
+  stroke-width: 1;
+  fill: none;
+}
+
+.radar-svg .radar-sweep {
+  fill: url(#radarSweepGrad);
+  transform-origin: 50px 50px;
+  animation: radarRotate 4s linear infinite;
+}
+
+.radar-svg .radar-dot {
+  fill: #3B82F6;
+  filter: drop-shadow(0 0 3px #3b82f6);
+  animation: blinkDot 1.5s infinite alternate;
+}
+
+@keyframes radarRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes blinkDot {
+  0% { opacity: 0.2; }
+  100% { opacity: 1; }
+}
+
+/* Stats Row */
+.decor-stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.decor-stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.decor-stat-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.decor-stat-value {
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.decor-stat-bar-bg {
+  width: 100%;
+  height: 5px;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.decor-stat-bar-fill {
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #3B82F6, var(--primary-green));
+}
+
+/* Dark Mode Overrides */
+@media (prefers-color-scheme: dark) {
+  .decor-card {
+    background: rgba(30, 41, 59, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+  }
+  .decor-card:hover {
+    border-color: rgba(16, 185, 129, 0.35);
+    box-shadow: 0 0 25px rgba(16, 185, 129, 0.18), 0 12px 40px 0 rgba(0, 0, 0, 0.35);
+    transform: translateY(-5px) scale(1.02);
+  }
+  .decor-card:hover .tactic-board-preview {
+    background: rgba(15, 23, 42, 0.8);
+    border-color: rgba(16, 185, 129, 0.5);
+    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.12);
+  }
+  .decor-card:hover .radar-scan-preview {
+    background: rgba(15, 23, 42, 0.8);
+    border-color: rgba(59, 130, 246, 0.5);
+    box-shadow: 0 4px 20px rgba(59, 130, 246, 0.12);
+  }
+  .decor-card-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .decor-card.expanded .decor-card-expanded-content {
+    border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  }
+  .tactic-board-preview, .radar-scan-preview {
+    background: rgba(15, 23, 42, 0.6);
+  }
+  .tactic-tag {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .decor-stat-bar-bg {
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .ai-scan-logs {
+    background: rgba(0, 0, 0, 0.25);
+    border-color: rgba(255, 255, 255, 0.05);
+  }
+  .prediction-bar-container {
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .bg-glow-blob {
+    opacity: 0.12;
+  }
+  @keyframes pulseGlow {
+    0% {
+      transform: translate(0, 0) scale(1);
+      opacity: 0.08;
+    }
+    50% {
+      opacity: 0.16;
+    }
+    100% {
+      transform: translate(30px, -30px) scale(1.15);
+      opacity: 0.08;
+    }
+  }
+}
+
+/* Responsive sidebars logic */
+@media (min-width: 1600px) {
+  .side-panel {
+    display: flex;
+    width: 320px;
+    gap: 1.75rem;
+  }
+  .decor-card-header h4 {
+    font-size: 0.92rem;
+  }
+  .decor-card-expanded-content,
+  .side-analysts-list,
+  .ai-scan-logs,
+  .predictions-list,
+  .decor-stats-list {
+    font-size: 0.88rem;
+  }
+}
+
+@media (max-width: 1599px) and (min-width: 1400px) {
+  .side-panel {
+    display: flex;
+    width: 280px;
+    gap: 1.5rem;
+  }
+  .decor-card-header h4 {
+    font-size: 0.88rem;
+  }
+  .decor-card-expanded-content,
+  .side-analysts-list,
+  .predictions-list,
+  .decor-stats-list {
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 1399px) and (min-width: 1150px) {
+  .side-panel {
+    display: flex;
+    width: 250px;
+    gap: 1.25rem;
+  }
+  .decor-card {
+    padding: 1.1rem;
+  }
+  .decor-card-header h4 {
+    font-size: 0.84rem;
+  }
+  .decor-card-expanded-content {
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 1149px) and (min-width: 950px) {
+  .side-panel.right-panel {
+    display: flex;
+    width: 220px;
+    gap: 1rem;
+  }
+  .side-panel.left-panel {
+    display: none;
+  }
+  .decor-card {
+    padding: 0.95rem;
+  }
+  .decor-card-header h4 {
+    font-size: 0.8rem;
+  }
+  .decor-card-expanded-content {
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 1200px) {
+  .main-content {
+    padding: 1.25rem;
+  }
+}
+
+/* Taktik Tahtası Carousel Slider */
+.tactic-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-main);
+  z-index: 5;
+  transition: all 0.2s;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+}
+
+.tactic-nav-btn:hover {
+  background: var(--primary-green);
+  color: #fff;
+  border-color: var(--primary-green);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.tactic-nav-btn.prev {
+  left: 6px;
+}
+
+.tactic-nav-btn.next {
+  right: 6px;
+}
+
+.tactic-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+}
+
+.tactic-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+@media (prefers-color-scheme: light) {
+  .tactic-dot {
+    background: rgba(0, 0, 0, 0.2);
+  }
+  .tactic-nav-btn {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(0, 0, 0, 0.15);
+    color: #0F172A;
+  }
+  .tactic-nav-btn:hover {
+    color: #fff;
+  }
+}
+
+.tactic-dot.active {
+  background: var(--primary-green);
+  transform: scale(1.2);
+  box-shadow: 0 0 6px var(--primary-green);
+}
+
+/* Devasa Arka Plan Taktik Filigranları */
+.bg-floating-tactic {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.012;
+  color: var(--text-main);
+  transition: opacity 0.3s;
+}
+
+.bg-floating-tactic.t1 {
+  top: 250px;
+  left: -20px;
+  width: 280px;
+}
+
+.bg-floating-tactic.t2 {
+  top: 750px;
+  right: -20px;
+  width: 280px;
+}
+
+.bg-floating-tactic.t3 {
+  top: 1250px;
+  left: -20px;
+  width: 260px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .bg-floating-tactic {
+    opacity: 0.035;
+  }
+}
+
+
+
+
