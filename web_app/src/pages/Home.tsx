@@ -1,16 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { TrendingUp, ShieldCheck, MessageCircle } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { useNavigate } from 'react-router-dom';
+import { ShieldCheck, TrendingUp, MessageCircle, Clock, Star, PlusCircle } from 'lucide-react';
+import { getAnalyses } from '../lib/api';
 import './Home.css';
 
 interface Analysis {
   id: string;
   author_id: string;
   type: string;
+  title?: string;
   content: string;
-  ai_score: number;
+  ai_score: number | null;
+  community_score: number | null;
   created_at: string;
+  trust_score?: number;
   users?: {
     name: string;
     trust_score: number;
@@ -18,129 +21,205 @@ interface Analysis {
   };
 }
 
+type SortMode = 'newest' | 'best';
+
+const ExcerptText: React.FC<{ content: string }> = ({ content }) => {
+  const [expanded, setExpanded] = useState(false);
+  
+  if (!content) return null;
+  const text = content.replace(/!\[.*?\]\(.*?\)/g, '').replace(/\n/g, ' ').trim();
+  const isLong = text.length > 130;
+  
+  return (
+    <p 
+      className={`analysis-excerpt ${expanded ? 'expanded' : ''}`}
+      onClick={(e) => {
+        if (isLong) {
+          e.stopPropagation();
+          setExpanded(!expanded);
+        }
+      }}
+    >
+      {expanded ? text : (isLong ? text.substring(0, 130) + '...' : text)}
+      {isLong && !expanded && <span className="read-more"> Devamını Oku</span>}
+      {isLong && expanded && <span className="read-more"> Daralt</span>}
+    </p>
+  );
+};
+
 const Home: React.FC = () => {
+  const navigate = useNavigate();
   const [analyses, setAnalyses] = useState<Analysis[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [sortMode, setSortMode] = useState<SortMode>('newest');
+
+  const fetchAnalyses = async (mode: SortMode) => {
+    setIsLoading(true);
+    try {
+      const data = await getAnalyses(mode);
+      setAnalyses((data as unknown as Analysis[]) || []);
+    } catch (err) {
+      console.error('Analizler alınamadı:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchAnalyses = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('analyses')
-          .select(`
-            *,
-            users (
-              name,
-              trust_score,
-              badges
-            )
-          `)
-          .order('created_at', { ascending: false });
-        
-        if (error) throw error;
-        
-        if (data) {
-          setAnalyses(data as unknown as Analysis[]);
-        }
-      } catch (error) {
-        console.error('Error fetching analyses:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+    fetchAnalyses(sortMode);
+  }, [sortMode]);
 
-    fetchAnalyses();
-  }, []);
-
-  // Helper to extract title from content
-  const extractTitle = (content: string) => {
-    const firstLine = content.split('\n')[0];
-    return firstLine.replace('# ', '');
-  };
-
-  // Helper to extract excerpt
-  const extractExcerpt = (content: string) => {
-    const lines = content.split('\n');
-    return lines.length > 1 ? lines[1] : content;
-  };
-
-  // Helper to calculate time ago
   const getTimeAgo = (dateString: string) => {
     const date = new Date(dateString);
     const now = new Date();
-    const diffInHours = Math.abs(now.getTime() - date.getTime()) / 36e5;
-    
+    const diffInHours = (now.getTime() - date.getTime()) / 36e5;
+
+    if (diffInHours < 0) return 'Şimdi';
     if (diffInHours < 1) {
-      return `${Math.round(diffInHours * 60)} dakika önce`;
-    } else if (diffInHours < 24) {
-      return `${Math.round(diffInHours)} saat önce`;
-    } else {
-      return `${Math.round(diffInHours / 24)} gün önce`;
+      const mins = Math.round(diffInHours * 60);
+      return mins <= 1 ? 'Şimdi' : `${mins} dakika önce`;
     }
+    if (diffInHours < 24) return `${Math.round(diffInHours)} saat önce`;
+    return `${Math.round(diffInHours / 24)} gün önce`;
+  };
+
+  const getTypeLabel = (type: string) => {
+    const map: Record<string, string> = {
+      'pre-match': 'Maç Öncesi',
+      'post-match': 'Maç Sonu',
+      'player': 'Oyuncu',
+    };
+    return map[type] || type;
+  };
+
+  const getAvatarColor = (name: string) => {
+    const colors = ['#10B981', '#3B82F6', '#8B5CF6', '#F59E0B', '#EF4444', '#06B6D4'];
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    return colors[Math.abs(hash) % colors.length];
   };
 
   return (
     <div className="home-container">
-      <header className="home-hero">
-        <h1>Futbolun Taktiksel<br/>Kalbine İn.</h1>
-        <p>Yapay zeka destekli analizler ve topluluk onayı ile futbol bilgisini bir üst seviyeye taşı. Kendi Güven Skorunu yükselt ve uzman bir analist ol.</p>
-        <div className="hero-actions">
-          <Link to="/create-analysis" className="btn-primary">Hemen Analiz Yaz</Link>
-          <Link to="/pre-match" className="btn-secondary">Maç Öncesi Örneği</Link>
-        </div>
-      </header>
-
+      {/* Feed Bölümü */}
       <section className="feed-section">
-        <div className="section-header">
-          <h2>Son Analizler</h2>
+        <div className="feed-header">
+          <div className="feed-title-row">
+            <h2>Analizler</h2>
+            <span className="analysis-count">{analyses.length} analiz</span>
+          </div>
           <div className="filter-tabs">
-            <button>En İyiler</button>
-            <button className="active">En Yeniler</button>
+            <button
+              className={sortMode === 'newest' ? 'active' : ''}
+              onClick={() => setSortMode('newest')}
+            >
+              <Clock size={15} />
+              En Yeniler
+            </button>
+            <button
+              className={sortMode === 'best' ? 'active' : ''}
+              onClick={() => setSortMode('best')}
+            >
+              <Star size={15} />
+              En İyiler
+            </button>
           </div>
         </div>
 
         {isLoading ? (
-          <div style={{ textAlign: 'center', padding: '2rem' }}>Yükleniyor...</div>
+          <div className="loading-state">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="skeleton-card" />
+            ))}
+          </div>
         ) : analyses.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
-            Henüz analiz paylaşılmamış. İlk analizi sen yaz!
+          <div className="empty-state">
+            <div className="empty-icon">⚽</div>
+            <h3>Henüz analiz yok</h3>
+            <p>İlk taktik analizini sen yaz!</p>
+            <button className="btn-primary" onClick={() => navigate('/create-analysis')}>
+              <PlusCircle size={18} />
+              Analiz Yaz
+            </button>
           </div>
         ) : (
           <div className="analysis-grid">
-            {analyses.map((analysis) => (
-              <div key={analysis.id} className="card analysis-card">
-                <div className="card-header">
-                  <div className="user-info">
-                    <div className="avatar bg-blue">
-                      {analysis.users?.name?.substring(0, 2).toUpperCase() || 'U'}
+            {analyses.map((analysis) => {
+              const name = analysis.users?.name || 'Anonim';
+              const avatarColor = getAvatarColor(name);
+              
+              let postTrustScore = 50;
+              if (analysis.ai_score !== null && analysis.community_score !== null) {
+                postTrustScore = (analysis.ai_score + (analysis.community_score * 10)) / 2;
+              } else if (analysis.ai_score !== null) {
+                postTrustScore = analysis.ai_score;
+              } else if (analysis.community_score !== null) {
+                postTrustScore = analysis.community_score * 10;
+              }
+
+              return (
+                <article 
+                  key={analysis.id} 
+                  className="analysis-card card"
+                  onClick={() => navigate(`/analysis/${analysis.id}`)}
+                >
+                  {/* Kart Başlığı */}
+                  <div className="card-top">
+                    <div className="author-row">
+                      <div className="avatar" style={{ backgroundColor: avatarColor }}>
+                        {name.substring(0, 2).toUpperCase()}
+                      </div>
+                      <div className="author-meta">
+                        <span className="author-name">{name}</span>
+                        <div className="author-badges">
+                          {analysis.users?.badges?.[0] && (
+                            <span className="user-badge">{analysis.users.badges[0]}</span>
+                          )}
+                          <span className="trust-score-badge">
+                            <Star size={12} className="star-icon" />
+                            {Math.round(analysis.users?.trust_score || 50)}
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                    <div className="user-meta">
-                      <span className="username">{analysis.users?.name || 'Bilinmeyen Kullanıcı'}</span>
-                      {analysis.users?.badges && analysis.users.badges.length > 0 && (
-                        <span className="badge expert">{analysis.users.badges[0]}</span>
-                      )}
+                    <div className="card-right-meta">
+                      <span className={`type-tag type-${analysis.type}`}>
+                        {getTypeLabel(analysis.type)}
+                      </span>
+                      <span className="time-ago">{getTimeAgo(analysis.created_at)}</span>
                     </div>
                   </div>
-                  <div className="time-ago">{getTimeAgo(analysis.created_at)}</div>
-                </div>
-                
-                <h3 className="analysis-title">{extractTitle(analysis.content)}</h3>
-                <p className="analysis-excerpt">
-                  {extractExcerpt(analysis.content)}
-                </p>
-                
-                <div className="card-footer">
-                  <div className="ai-score">
-                    <ShieldCheck size={16} className="text-green" />
-                    <span>AI Güven: <strong>%{analysis.ai_score || 0}</strong></span>
+
+                  {/* İçerik */}
+                  <div className="card-body">
+                    <h3 className="analysis-title">{analysis.title || 'Başlıksız Analiz'}</h3>
+                    <ExcerptText content={analysis.content} />
                   </div>
-                  <div className="engagement">
-                    <span className="stat"><TrendingUp size={16} /> 0</span>
-                    <span className="stat"><MessageCircle size={16} /> 0</span>
+
+                  {/* Footer */}
+                  <div className="card-footer">
+                    <div className="score-row">
+                      <span className="score-item">
+                        <ShieldCheck size={15} className="icon-green" />
+                        AI: <strong>{analysis.ai_score != null ? `%${analysis.ai_score}` : '—'}</strong>
+                      </span>
+                      <span className="score-item">
+                        <TrendingUp size={15} className="icon-blue" />
+                        Topluluk: <strong>{analysis.community_score != null ? analysis.community_score.toFixed(1) : '—'}</strong>
+                      </span>
+                      <span className="score-item">
+                        <ShieldCheck size={15} className={postTrustScore >= 75 ? "icon-green" : "icon-orange"} />
+                        Güven: <strong>{Math.round(postTrustScore)}</strong>
+                      </span>
+                    </div>
+                    <span className="comment-count">
+                      <MessageCircle size={15} />
+                      0
+                    </span>
                   </div>
-                </div>
-              </div>
-            ))}
+                </article>
+              );
+            })}
           </div>
         )}
       </section>

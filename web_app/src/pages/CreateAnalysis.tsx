@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PlusCircle, Trash2, Image as ImageIcon, X } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { createAnalysis } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import './CreateAnalysis.css';
 
@@ -53,7 +53,7 @@ const CreateAnalysis: React.FC = () => {
     setIsSubmitting(true);
 
     try {
-      let finalContent = `# ${title}\n\n`;
+      let finalContent = '';
       for (const item of floodItems) {
         if (item.text.trim()) {
           finalContent += `${item.text}\n\n`;
@@ -63,15 +63,13 @@ const CreateAnalysis: React.FC = () => {
         }
       }
 
-      const { error } = await supabase.from('analyses').insert({
+      await createAnalysis({
+        title: title.trim(),
         author_id: user.id,
         type: 'pre-match',
         content: finalContent.trim(),
       });
 
-      if (error) throw error;
-
-      alert('Analiz başarıyla paylaşıldı!');
       navigate('/');
     } catch (err: any) {
       alert(`Hata: ${err.message}`);
@@ -121,10 +119,10 @@ const CreateAnalysis: React.FC = () => {
                 placeholder="Taktiksel detayınızı buraya yazın..."
                 value={item.text}
                 onChange={(e) => handleTextChange(item.id, e.target.value)}
-                maxLength={400}
+                maxLength={800}
                 rows={4}
               />
-              <div className="char-count">{item.text.length}/400</div>
+              <div className="char-count">{item.text.length}/800</div>
 
               {item.imageAdded ? (
                 <div className="mock-image-container">

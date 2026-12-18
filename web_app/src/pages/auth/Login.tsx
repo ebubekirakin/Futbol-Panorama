@@ -84,10 +84,6 @@ const Login: React.FC = () => {
             </button>
           </div>
 
-          <div className="forgot-password">
-            <Link to="#">Şifremi Unuttum?</Link>
-          </div>
-
           <button type="submit" className="btn-primary auth-submit-btn" disabled={isLoading}>
             {isLoading ? 'Giriş Yapılıyor...' : 'Giriş Yap'}
           </button>

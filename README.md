@@ -1,73 +1,95 @@
-# React + TypeScript + Vite
+# Futbol Panorama
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Futbol analizlerinin ve yorumlarının niteliğini artırmayı hedefleyen, yapay zeka ve kitle kaynaklı doğrulama mekanizmalarını kullanan yeni nesil analiz ve veri ağı.
 
-Currently, two official plugins are available:
+## 🚀 Teknoloji Yığını
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+### Frontend
+- **Mobile App**: Flutter (iOS & Android)
+- **Web App**: React + TypeScript + Vite
 
-## React Compiler
+### Backend
+- **API Server**: NestJS + TypeScript
+- **Database**: Supabase (PostgreSQL)
+- **AI Integration**: Groq (Llama 3) / OpenAI
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### External APIs
+- **Football Data**: API-Football
 
-## Expanding the ESLint configuration
+## 📁 Proje Yapısı
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+Futbol-Panorama/
+├── mobile_app/          # Flutter mobil uygulama
+├── web_app/             # React web uygulaması  
+├── backend/             # NestJS API server
+├── supabase/            # Database schema & migrations
+├── docs/                # Dokümantasyon
+└── scripts/             # Kurulum scriptleri
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 🛠️ Kurulum
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Backend
+```bash
+cd backend
+npm install
+cp .env.example .env
+# .env dosyasını düzenleyin
+npm run start:dev
 ```
+
+### Web App
+```bash
+cd web_app
+npm install
+cp .env.local.example .env.local
+# .env.local dosyasını düzenleyin
+npm run dev
+```
+
+### Mobile App
+```bash
+cd mobile_app
+flutter pub get
+# .env dosyasını düzenleyin
+flutter run
+```
+
+## 📚 Dokümantasyon
+
+Tüm dokümantasyon `docs/` klasöründe organize edilmiştir:
+
+- **[Hızlı Başlangıç](docs/setup-guide.md)** - 3 adımda kurulum
+- **[Proje Özeti](docs/project-summary.md)** - Genel bakış ve durum
+- **[AI Puanlama Sistemi](docs/ai-rating-system.md)** - Yapay zeka entegrasyonu
+- **[Groq API Kurulumu](docs/groq-api-setup.md)** - API key ayarları
+- **[Supabase Kurulumu](docs/supabase-setup.md)** - Veritabanı kurulumu
+- **[Proje Gereksinimleri](docs/project-requirements.md)** - Detaylı özellik listesi
+
+### Teknik Dokümantasyon
+- [Backend README](backend/README.md) - API dokümantasyonu
+- [Migration Guide](backend/MIGRATION_GUIDE.md) - Geçiş rehberi
+
+## 🎯 Özellikler
+
+- ✅ Kullanıcı kimlik doğrulama
+- ✅ Futbol analizi oluşturma ve paylaşma
+- ✅ AI destekli analiz değerlendirme
+- ✅ Topluluk puanlama sistemi
+- ✅ Güven skoru ve rozet sistemi
+- ✅ Lider tablosu
+- ✅ Gerçek zamanlı futbol verileri
+- ✅ Yorum sistemi
+- ✅ Arama ve filtreleme
+- ✅ Offline destek (mobil)
+
+## 🔐 Güvenlik
+
+- Row Level Security (RLS) politikaları
+- JWT tabanlı kimlik doğrulama
+- Environment variables ile hassas veri yönetimi
+
+## 📄 Lisans
+
+Bu proje özel bir projedir.
